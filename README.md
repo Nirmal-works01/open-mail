@@ -1,229 +1,311 @@
-# Mail Sender
+# Mail Engine
 
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green?logo=node.js)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4.x-black?logo=express)](https://expressjs.com/)
-[![Nodemailer](https://img.shields.io/badge/Nodemailer-6.x-blue)](https://nodemailer.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Free & Open Source](https://img.shields.io/badge/Free-Open%20Source-brightgreen)](LICENSE)
+**"Your SMTP. Your Emails. One Simple Engine."**
 
-A complete, free, and open-source email sending tool for your website. Send custom emails, handle contact forms with auto-replies, and use pre-structured HTML templates — all powered by **Node.js + Express + Nodemailer**.
+Mail Engine is an open-source transactional email automation toolkit that lets developers integrate automated, system-generated emails into their applications without repeatedly writing SMTP integration code, email HTML templates, or sending logic.
 
-## 🚀 Features
+Send welcome emails, OTP verification codes, password reset links, contact form confirmations, order confirmations, and more — through your own email delivery provider (Resend, Brevo, or any SMTP server).
 
-- ✉️ **Send custom emails** via any SMTP provider (Gmail, Outlook, SendGrid, Mailgun, etc.)
-- 📬 **Contact form** — notifies you AND sends an auto-reply to the submitter
-- 🎨 **Pre-structured HTML templates** (`welcome.html`, `notification.html`)
-- 🖥️ **Dashboard UI** — configure SMTP, test connections, send emails, manage templates
-- 🔌 **Developer API** — importable `MailSender` class for your own projects
-- 🌐 **REST API** — `/api/send-mail`, `/api/contact`, `/api/templates`, `/api/health`
-- 💰 **100% free** — use Gmail App Passwords or any free SMTP service
+## Features
 
-## 📁 Project Structure
+- **Three delivery adapters**: Resend API, Brevo API, and generic SMTP (Nodemailer)
+- **10 pre-built responsive email templates**: OTP, welcome, password reset, email verification, contact thank-you, contact admin notification, order confirmation, account created, account activity, generic notification
+- **Handlebars template engine** with HTML escaping for security
+- **REST API** with Bearer API key authentication
+- **Zod input validation** and rate limiting
+- **Vercel serverless compatible** — no VPS required
+- **Official Node.js SDK** (`@mail-engine/node-sdk`)
+- **Developer dashboard** (React + Vite)
+- **Provider webhooks** for delivery/bounce/complaint events
+- **Safe logging** — never logs OTPs, passwords, or API keys
+
+## Architecture
 
 ```
-mail-sender/
-├── server.js              # Express server + REST API
-├── run.bat                # Windows startup script
-├── package.json           # Dependencies
-├── .env.example           # SMTP config template
-├── README.md              # This file
-├── LICENSE                # MIT License
-├── src/
-│   └── mailer.js          # Core mail module (importable by developers)
-├── public/
-│   ├── index.html         # Public contact form
-│   ├── dashboard.html     # Admin dashboard UI
-│   ├── style.css          # Contact form styles
-│   ├── script.js          # Contact form logic
-│   ├── dashboard.css      # Dashboard styles
-│   └── dashboard.js       # Dashboard logic
-└── templates/
-    ├── welcome.html       # Auto-reply to form submitter
-    └── notification.html  # Notification to site owner
+┌─────────────────────────────────────────────────────────────┐
+│                    Your Application                         │
+│  (User registers → triggers email → calls Mail Engine)      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Mail Engine API                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
+│  │  Auth       │  │  Validation │  │  Template Engine    │ │
+│  │  (Bearer)   │  │  (Zod)      │  │  (Handlebars)       │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────┘ │
+│                          │                                  │
+│                          ▼                                  │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │              Mail Engine Core                       │   │
+│  │  Provider Interface: sendEmail, verifyConfig        │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                          │                                  │
+└──────────────────────────┼──────────────────────────────────┘
+                           │
+             ┌─────────────┴─────────────┐
+             ▼                           ▼
+     ┌───────────────┐           ┌───────────────┐
+     │   Resend      │           │    SMTP       │
+     │   Brevo       │           │  (Nodemailer) │
+     └───────────────┘           └───────────────┘
+                           │
+                           ▼
+                    Your Email Provider
+                    (Your SMTP / API)
 ```
 
-## 🛠️ Quick Start
+## Prerequisites
 
-### 1. Clone the repo
+- Node.js 18 or higher
+- npm or pnpm
+- An email delivery provider account:
+  - [Resend](https://resend.com) (recommended, free tier available)
+  - [Brevo](https://brevo.com) (formerly Sendinblue)
+  - Any SMTP server (Gmail, Outlook, SendGrid, Mailgun, etc.)
+
+## Installation
+
+### 1. Clone the repository
+
 ```bash
-git clone https://github.com/your-username/mail-sender.git
-cd mail-sender
+git clone https://github.com/your-username/mail-engine.git
+cd mail-engine
 ```
 
 ### 2. Install dependencies
+
 ```bash
 npm install
 ```
 
 ### 3. Configure environment
+
 ```bash
-copy .env.example .env   # Windows
-cp .env.example .env     # Mac/Linux
+cp .env.example .env
 ```
 
-Edit `.env` with your SMTP credentials:
+Edit `.env` with your settings:
 
-```
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-SMTP_FROM="Mail Sender" <your-email@gmail.com>
-ADMIN_EMAIL=your-email@gmail.com
-PORT=3000
+```env
+MAIL_PROVIDER=resend
+RESEND_API_KEY=re_your_api_key
+MAIL_FROM="Your Company" <noreply@yourdomain.com>
+MAIL_ENGINE_API_KEY=sk_live_your_secure_key
+APP_NAME=Your Company
+APP_URL=https://yourdomain.com
 ```
 
-### 4. Run the server
+### 4. Run locally
 
-**Windows:**
 ```bash
-run.bat
+npm run dev
 ```
 
-**Or manually:**
+API runs on port 3000 (Vercel dev), dashboard on port 5173.
+
+## Provider Configuration
+
+### Resend (default)
+
+1. Create a [Resend](https://resend.com) account
+2. Verify your sending domain
+3. Create an API key
+4. Set `MAIL_PROVIDER=resend` and `RESEND_API_KEY` in `.env`
+
+### Brevo
+
+1. Create a [Brevo](https://brevo.com) account
+2. Generate an SMTP/API key
+3. Set `MAIL_PROVIDER=brevo` and `BREVO_API_KEY` in `.env`
+
+### SMTP
+
+1. Use any SMTP server (Gmail, Outlook, etc.)
+2. Set `MAIL_PROVIDER=smtp` and SMTP credentials in `.env`
+
+## Vercel Deployment
+
+1. Push your code to GitHub
+2. Import the project in [Vercel](https://vercel.com)
+3. Add your environment variables in Vercel project settings
+4. Deploy
+
+See `docs/vercel-deployment.md` for detailed instructions.
+
+## Node.js Integration
+
 ```bash
-npm start
+npm install @mail-engine/node-sdk
 ```
 
-Open your browser:
-- **Dashboard:** `http://localhost:3000/dashboard`
-- **Contact Form:** `http://localhost:3000/`
+```typescript
+import { MailEngineSDK } from '@mail-engine/node-sdk';
 
-## 🔌 Using the API in Your Code
+const mail = new MailEngineSDK();
 
-Developers can import the `MailSender` class directly into their Node.js projects:
-
-### Install
-```bash
-npm install nodemailer dotenv
-```
-
-### Import & Use
-```js
-const { MailSender, sendMail } = require('./src/mailer');
-
-// Option 1: Using the class (reusable transporter)
-const mail = new MailSender({
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false,
-  user: process.env.SMTP_USER,
-  pass: process.env.SMTP_PASS,
-  from: '"My Site" <no-reply@example.com>',
+// Welcome email
+await mail.sendTemplated({
+  template: 'welcome',
+  to: 'customer@example.com',
+  variables: {
+    name: 'John',
+    company_name: 'Acme Inc',
+  },
 });
 
-async function example() {
-  // Send a custom email
-  await mail.send({
-    to: 'customer@example.com',
-    subject: 'Welcome!',
-    html: '<h1>Hello</h1><p>Thanks for signing up.</p>',
-  });
-
-  // Use a pre-structured template
-  await mail.send({
-    to: 'customer@example.com',
-    template: 'welcome',
-    templateData: { name: 'John', date: '2026-12-06' },
-  });
-
-  // Handle a contact form (sends notification + auto-reply)
-  await mail.sendContact({
-    name: 'John Doe',
-    email: 'john@example.com',
-    subject: 'Hello',
-    message: 'I have a question about your service.',
-  });
-}
-
-// Option 2: Quick standalone function
-sendMail({
+// OTP email
+await mail.sendTemplated({
+  template: 'otp',
   to: 'user@example.com',
-  subject: 'Hi',
-  html: '<b>Hello World</b>',
-}).then(console.log).catch(console.error);
+  variables: {
+    name: 'John',
+    otp: '123456',
+    expiry: '10',
+  },
+});
+
+// Contact form (thank-you to user + notification to admin)
+await mail.sendTemplated({
+  template: 'contact-thank-you',
+  to: 'visitor@example.com',
+  variables: { name: 'Visitor' },
+});
+
+await mail.sendTemplated({
+  template: 'contact-admin-notification',
+  to: 'admin@example.com',
+  variables: {
+    name: 'Visitor',
+    email: 'visitor@example.com',
+    subject: 'Question',
+    message: 'Hello!',
+    date: new Date().toLocaleString(),
+  },
+});
 ```
 
-### List Available Templates
-```js
-const { listTemplates } = require('./src/mailer');
-console.log(listTemplates()); // ['welcome', 'notification']
+## React + Vite Integration
+
+**Never put secret keys in `VITE_` environment variables.** Your frontend should call your own backend, which calls Mail Engine.
+
+```tsx
+// Your frontend
+const handleSubmit = async (formData: FormData) => {
+  const response = await fetch('https://your-backend.com/api/contact', {
+    method: 'POST',
+    body: JSON.stringify(formData),
+  });
+};
+
+// Your backend calls Mail Engine
+import { MailEngineSDK } from '@mail-engine/node-sdk';
+const mail = new MailEngineSDK();
+await mail.sendTemplated({
+  template: 'contact-thank-you',
+  to: formData.email,
+  variables: { name: formData.name },
+});
 ```
 
-## 📡 REST API Endpoints
+See `examples/react-vite/` for a complete example.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/health` | Health check |
-| `GET` | `/api/templates` | List available templates |
-| `POST` | `/api/send-mail` | Send a custom email |
-| `POST` | `/api/contact` | Contact form (notify + auto-reply) |
+## Java Integration
 
-### POST /api/send-mail
+```java
+import java.net.uri.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
-**Body:**
-```json
-{
-  "to": "recipient@example.com",
-  "subject": "Hello",
-  "html": "<b>Custom HTML</b>",
-  "text": "Plain text fallback",
-  "template": "welcome",
-  "templateData": { "name": "John", "date": "2026-12-06" },
-  "from": "Sender <sender@example.com>"
-}
+String json = "{\"template\":\"welcome\",\"to\":\"customer@example.com\",\"variables\":{\"name\":\"John\"}}";
+
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://your-mail-engine.com/api/v1/emails/send"))
+    .header("Authorization", "Bearer sk_live_your_key")
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(json))
+    .build();
+
+HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
 ```
 
-### POST /api/contact
+## PHP Integration
 
-**Body:**
-```json
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "subject": "Inquiry",
-  "message": "I have a question..."
-}
+```php
+$data = json_encode([
+    'template' => 'welcome',
+    'to' => 'customer@example.com',
+    'variables' => ['name' => 'John', 'company_name' => 'Acme Inc']
+]);
+
+$ch = curl_init('https://your-mail-engine.com/api/v1/emails/send');
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'Authorization: Bearer sk_live_your_key',
+    'Content-Type: application/json'
+]);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$response = curl_exec($ch);
+curl_close($ch);
 ```
 
-Sends a notification to the admin email and an auto-reply to the submitter.
+## HTML Form Integration
 
-## 📧 Templates
+```html
+<form action="https://your-backend.com/api/contact" method="POST">
+  <input type="text" name="name" placeholder="Name" required>
+  <input type="email" name="email" placeholder="Email" required>
+  <input type="text" name="subject" placeholder="Subject">
+  <textarea name="message" placeholder="Message" required></textarea>
+  <button type="submit">Send</button>
+</form>
+```
+
+Your backend then calls Mail Engine to send thank-you and notification emails.
+
+## Email Templates
 
 | Template | Purpose |
 |----------|---------|
-| `welcome.html` | Auto-reply sent to contact form submitter |
-| `notification.html` | Notification email sent to site owner |
+| `otp` | One-time password verification |
+| `welcome` | Welcome new users |
+| `password-reset` | Password reset link |
+| `email-verification` | Verify email address |
+| `contact-thank-you` | Auto-reply to contact form submitter |
+| `contact-admin-notification` | Notify admin of new contact |
+| `order-confirmation` | Confirm customer orders |
+| `account-created` | Confirm account creation |
+| `account-activity` | Notify of account activity |
+| `generic-notification` | Custom notification |
 
-Templates use `{{variable}}` placeholders that get replaced at send time.
+All templates support: company logo, company name, brand color, heading, dynamic content, footer, support email, website URL, responsive design, HTML and plain-text.
 
-## 🔐 Gmail Setup (Free SMTP)
+## Security
 
-1. Enable **2-Factor Authentication** on your Google Account
-2. Go to Google Account → Security → **App passwords**
-3. Generate an app password for "Mail"
-4. Use your Gmail as `SMTP_USER` and the app password as `SMTP_PASS`
+- **Never** expose `MAIL_ENGINE_API_KEY` in frontend code
+- **Never** commit `.env` to version control
+- **Never** allow arbitrary From addresses — `MAIL_FROM` is enforced
+- Contact forms use visitor email as `Reply-To`, not `From`
+- OTPs and reset tokens are never logged
+- All user-provided template variables are HTML-escaped
+- Rate limiting on all API endpoints
+- Provider webhook signature verification (configure `PROVIDER_WEBHOOK_SECRET`)
 
-## 🤝 Contributing
+See `docs/security.md` for full details.
 
-Pull requests are welcome! For major changes, please open an issue first to discuss what you'd like to change.
+## Known Limitations
 
-1. Fork the repo
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- v1 sends one transactional email per request (no bulk campaigns)
+- In-memory rate limiting resets on serverless cold starts (use Redis/Upstash for production)
+- No persistent usage analytics (provider logs are authoritative)
+- No persistent retry queue (implement with BullMQ + Redis in v2)
 
-## 📄 License
+## Contributing
 
-This project is licensed under the **MIT License** — free for personal and commercial use.
+See `CONTRIBUTING.md` for guidelines.
 
-See [LICENSE](LICENSE) for details.
+## License
 
----
-
-Made with ❤️ for the open-source community. Free forever.
-"# open-mail" 
-"# open-mail" 
-"# open-mail" 
+MIT License — free for personal and commercial use.

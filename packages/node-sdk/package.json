@@ -1,0 +1,25 @@
+{
+  "name": "@mail-engine/node-sdk",
+  "version": "1.0.0",
+  "description": "Official Node.js SDK for Mail Engine",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@mail-engine/core": "^1.0.0",
+    "@mail-engine/provider-resend": "^1.0.0",
+    "@mail-engine/provider-brevo": "^1.0.0",
+    "@mail-engine/provider-smtp": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "typescript": "^5.4.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

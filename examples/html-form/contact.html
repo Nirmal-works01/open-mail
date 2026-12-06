@@ -1,0 +1,34 @@
+<!-- examples/html-form/contact.html -->
+<form action="https://your-backend.com/api/contact" method="POST">
+  <h2>Contact Us</h2>
+  <label>Name</label>
+  <input type="text" name="name" required>
+  
+  <label>Email</label>
+  <input type="email" name="email" required>
+  
+  <label>Subject</label>
+  <input type="text" name="subject">
+  
+  <label>Message</label>
+  <textarea name="message" required></textarea>
+  
+  <button type="submit">Send Message</button>
+</form>
+
+<!-- Your backend receives this, then calls Mail Engine: -->
+<!--
+POST /api/v1/emails/send
+{
+  "template": "contact-thank-you",
+  "to": "visitor@example.com",
+  "variables": { "name": "Visitor" }
+}
+
+POST /api/v1/emails/send
+{
+  "template": "contact-admin-notification",
+  "to": "admin@example.com",
+  "variables": { "name", "email", "subject", "message", "date" }
+}
+-->

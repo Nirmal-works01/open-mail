@@ -1,0 +1,24 @@
+{
+  "name": "@mail-engine/provider-smtp",
+  "version": "1.0.0",
+  "description": "Mail Engine Generic SMTP provider adapter using Nodemailer",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.13"
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "@types/nodemailer": "^6.4.15",
+    "typescript": "^5.4.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

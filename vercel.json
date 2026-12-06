@@ -1,12 +1,17 @@
 {
   "version": 2,
-  "builds": [
-    { "src": "api/index.js", "use": "@vercel/node" },
-    { "src": "public/**", "use": "@vercel/static" }
-  ],
+  "buildCommand": "npm run build --workspace=apps/api",
+  "devCommand": "npm run dev --workspace=apps/api",
+  "installCommand": "npm install",
+  "framework": null,
+  "regions": ["iad1"],
   "routes": [
-    { "src": "/dashboard", "dest": "/api/index.js" },
-    { "src": "/api/(.*)", "dest": "/api/index.js" },
-    { "src": "/(.*)", "dest": "/public/$1" }
+    { "src": "/api/health", "dest": "/api/index.ts" },
+    { "src": "/api/v1/templates", "dest": "/api/v1/templates.ts" },
+    { "src": "/api/v1/emails/send", "dest": "/api/v1/emails/send.ts", "methods": ["POST"] },
+    { "src": "/api/v1/emails/test", "dest": "/api/v1/emails/test.ts", "methods": ["POST"] },
+    { "src": "/api/v1/webhooks/provider", "dest": "/api/v1/webhooks/provider.ts", "methods": ["POST"] },
+    { "src": "/api/v1/usage", "dest": "/api/usage.ts" },
+    { "src": "/(.*)", "status": 404 }
   ]
 }

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Deployment — Mail Engine Docs</title>
+  <meta name="description" content="Deploy Mail Engine on Vercel: import the repository, set environment variables, use the Node.js runtime, and publish the website as a separate static project.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#06060b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://mail-engine.vercel.app/docs/deployment">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header docs-header is-scrolled">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mail Engine home">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#brandGradient)"/>
+          <path d="M8.5 11.5h15v9h-15z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="m8.5 12 7.5 5.6L23.5 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="brandGradient" x1="1" y1="1" x2="31" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
+        </svg>
+        <span class="brand-name">Mail Engine</span>
+      </a>
+      <nav class="docs-topnav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/#quick-start">Quick start</a>
+    </div>
+  </header>
+
+  <div class="docs-shell container">
+    <aside class="docs-sidebar">
+      <p class="docs-sidebar-title">Documentation</p>
+      <nav class="docs-nav" aria-label="Documentation pages">
+        <a href="/docs/">Overview</a>
+        <a href="/docs/getting-started.html">Getting started</a>
+        <a href="/docs/installation.html">Installation</a>
+        <a href="/docs/configuration.html">Configuration</a>
+        <a href="/docs/smtp-setup.html">SMTP setup</a>
+        <a href="/docs/api-reference.html">API reference</a>
+        <a href="/docs/templates.html">Templates</a>
+        <a href="/docs/security.html">Security</a>
+        <a href="/docs/deployment.html" aria-current="page">Deployment</a>
+        <a href="/docs/troubleshooting.html">Troubleshooting</a>
+      </nav>
+      <div class="docs-sidebar-card">
+        <p>Open source, MIT licensed.</p>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">View the repository →</a>
+      </div>
+    </aside>
+
+    <main class="docs-content" id="main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Deployment</span>
+      </nav>
+
+      <h1>Deployment</h1>
+      <p class="docs-lede">
+        Mail Engine is built for Vercel serverless functions. There is no VPS to manage and no
+        persistent filesystem to provision.
+      </p>
+
+      <section>
+        <h2>Deploy the API</h2>
+        <ol>
+          <li>Push the repository to GitHub.</li>
+          <li>In Vercel, choose <strong>Add New → Project</strong> and import the repository.</li>
+          <li>Add the environment variables from <code>.env.example</code> in project settings.</li>
+          <li>Deploy. The root <code>vercel.json</code> routes <code>/api/*</code> to the functions in <code>apps/api</code>.</li>
+        </ol>
+
+        <h3>Required environment variables</h3>
+        <ul>
+          <li><code>MAIL_PROVIDER</code> — <code>resend</code>, <code>brevo</code>, or <code>smtp</code></li>
+          <li><code>RESEND_API_KEY</code> / <code>BREVO_API_KEY</code> / <code>SMTP_*</code> — the credentials for your provider</li>
+          <li><code>MAIL_FROM</code> — verified sender address</li>
+          <li><code>MAIL_ENGINE_API_KEY</code> — the Bearer token your clients use</li>
+          <li><code>APP_NAME</code>, <code>APP_URL</code>, <code>ADMIN_EMAIL</code> — optional branding and notifications</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Runtime requirements</h2>
+        <dl class="spec-list">
+          <div class="spec-row"><dt>Runtime</dt><dd>Node.js — not Edge</dd></div>
+          <div class="spec-row"><dt>Reason</dt><dd>Nodemailer SMTP does not work on Edge Runtime</dd></div>
+          <div class="spec-row"><dt>Sending</dt><dd>Every request awaits the provider before responding</dd></div>
+          <div class="spec-row"><dt>Storage</dt><dd>Ephemeral — no persistent logs or queue</dd></div>
+        </dl>
+        <div class="callout callout-warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+          <p>Rate limits and any in-memory state reset when a function cold-starts. Use a shared store such as Redis or Upstash when durability matters.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Deploy the website</h2>
+        <p>This site lives in <code>website/</code> and is a static project. Because the repository root already deploys the API, create a second Vercel project for it:</p>
+        <ol>
+          <li>Add a new project and import the same repository.</li>
+          <li>Set <strong>Root Directory</strong> to <code>website</code>.</li>
+          <li>Framework preset: <strong>Other</strong>. Leave the build command and output directory empty.</li>
+          <li>Deploy, then attach your domain.</li>
+        </ol>
+        <p><code>website/vercel.json</code> enables clean URLs, security headers, and asset caching.</p>
+      </section>
+
+      <section>
+        <h2>After the first deploy</h2>
+        <ol>
+          <li>Call <code>GET /api/health</code> and confirm the provider reports a healthy configuration.</li>
+          <li>Send a test email with <code>POST /api/v1/emails/test</code>.</li>
+          <li>Add SPF, DKIM, and DMARC records for your sending domain.</li>
+          <li>Replace the placeholder canonical domain in the website files with your production URL.</li>
+          <li>Point your provider webhook at <code>/api/v1/webhooks/provider</code> and set the shared secret.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Rollback</h2>
+        <p>Vercel keeps every deployment. Promote a previous build from the project's deployments tab if a release misbehaves — environment variables are versioned separately, so confirm them after rolling back.</p>
+      </section>
+
+      <nav class="docs-pager" aria-label="Documentation pagination">
+        <a class="pager-link" href="/docs/security.html">
+          <span>Previous</span>
+          <strong>← Security</strong>
+        </a>
+        <a class="pager-link pager-next" href="/docs/troubleshooting.html">
+          <span>Next</span>
+          <strong>Troubleshooting →</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="docs-footer">
+    <div class="container docs-footer-inner">
+      <p>© <span>2026</span> Mail Engine · MIT licensed</p>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

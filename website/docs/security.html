@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Security — Mail Engine Docs</title>
+  <meta name="description" content="Mail Engine security model: API key handling, locked sender identity, HTML escaping, rate limiting, safe logging, and SPF, DKIM, and DMARC guidance.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#06060b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://mail-engine.vercel.app/docs/security">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header docs-header is-scrolled">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mail Engine home">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#brandGradient)"/>
+          <path d="M8.5 11.5h15v9h-15z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="m8.5 12 7.5 5.6L23.5 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="brandGradient" x1="1" y1="1" x2="31" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
+        </svg>
+        <span class="brand-name">Mail Engine</span>
+      </a>
+      <nav class="docs-topnav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/#quick-start">Quick start</a>
+    </div>
+  </header>
+
+  <div class="docs-shell container">
+    <aside class="docs-sidebar">
+      <p class="docs-sidebar-title">Documentation</p>
+      <nav class="docs-nav" aria-label="Documentation pages">
+        <a href="/docs/">Overview</a>
+        <a href="/docs/getting-started.html">Getting started</a>
+        <a href="/docs/installation.html">Installation</a>
+        <a href="/docs/configuration.html">Configuration</a>
+        <a href="/docs/smtp-setup.html">SMTP setup</a>
+        <a href="/docs/api-reference.html">API reference</a>
+        <a href="/docs/templates.html">Templates</a>
+        <a href="/docs/security.html" aria-current="page">Security</a>
+        <a href="/docs/deployment.html">Deployment</a>
+        <a href="/docs/troubleshooting.html">Troubleshooting</a>
+      </nav>
+      <div class="docs-sidebar-card">
+        <p>Open source, MIT licensed.</p>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">View the repository →</a>
+      </div>
+    </aside>
+
+    <main class="docs-content" id="main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Security</span>
+      </nav>
+
+      <h1>Security</h1>
+      <p class="docs-lede">
+        Transactional email often carries verification links and one-time codes. Mail Engine
+        treats those messages as sensitive by default: locked sender, escaped variables, and
+        redacted logs.
+      </p>
+
+      <section>
+        <h2>API keys</h2>
+        <ul>
+          <li><code>MAIL_ENGINE_API_KEY</code> is required on every endpoint except <code>/api/health</code>.</li>
+          <li>The key is compared in constant time to avoid timing leaks.</li>
+          <li>Never expose the key in frontend code, mobile apps, or <code>VITE_</code> environment variables.</li>
+          <li>Your frontend calls your backend; your backend calls Mail Engine.</li>
+          <li>Generate a strong key with <code>openssl rand -base64 32</code> and rotate it if it leaks.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Sender identity</h2>
+        <ul>
+          <li><code>MAIL_FROM</code> is the only permitted From address.</li>
+          <li>Callers cannot override the From address, so a compromised form cannot spoof your domain.</li>
+          <li>Contact forms pass the visitor's address as <code>Reply-To</code>, never as From.</li>
+          <li>Verify your domain with your provider so SPF and DKIM align.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Input handling</h2>
+        <ul>
+          <li>Request bodies are validated with Zod before anything is rendered or sent.</li>
+          <li>Every user-provided template variable is HTML-escaped by the Handlebars layer.</li>
+          <li>Malformed JSON and invalid fields return <code>400</code> or <code>422</code>, not a provider call.</li>
+          <li>Per-IP rate limiting returns <code>429</code> with standard rate limit headers.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>One-time codes and tokens</h2>
+        <ul>
+          <li>Generate codes in your own backend — Mail Engine only renders and sends them.</li>
+          <li>Store verification state with an expiry and allow a limited number of attempts.</li>
+          <li>Rate limit both the request and the verification endpoints.</li>
+          <li>Never log codes, reset tokens, passwords, or API keys. Mail Engine redacts them.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Logging</h2>
+        <p>Mail Engine records the attempt — template, recipient domain, status, and provider response — without sensitive payload values. Provider dashboards remain the authoritative record of delivery.</p>
+      </section>
+
+      <section>
+        <h2>Deliverability and abuse</h2>
+        <ul>
+          <li>Configure SPF, DKIM, and DMARC on your sending domain.</li>
+          <li>Monitor bounces and complaints through provider webhooks.</li>
+          <li>Verify webhook signatures with <code>PROVIDER_WEBHOOK_SECRET</code> before trusting events.</li>
+          <li>Send transactional email only — bulk marketing hurts domain reputation.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Production checklist</h2>
+        <ol>
+          <li>Strong, unique <code>MAIL_ENGINE_API_KEY</code> stored only in server-side environment variables.</li>
+          <li>Verified sender domain with SPF, DKIM, and DMARC records.</li>
+          <li>Separate keys for development and production, rotated on a schedule.</li>
+          <li>Webhook secret configured and verified.</li>
+          <li>Durable rate limiting (Redis or Upstash) for multi-instance deployments.</li>
+          <li>HTTPS only, with no secrets in client bundles or public repositories.</li>
+        </ol>
+        <div class="callout callout-warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
+          <p>In-memory rate limits reset on serverless cold starts. If abuse protection matters, move the limiter to a shared store before going to production.</p>
+        </div>
+      </section>
+
+      <nav class="docs-pager" aria-label="Documentation pagination">
+        <a class="pager-link" href="/docs/templates.html">
+          <span>Previous</span>
+          <strong>← Templates</strong>
+        </a>
+        <a class="pager-link pager-next" href="/docs/deployment.html">
+          <span>Next</span>
+          <strong>Deployment →</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="docs-footer">
+    <div class="container docs-footer-inner">
+      <p>© <span>2026</span> Mail Engine · MIT licensed</p>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

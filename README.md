@@ -2,7 +2,38 @@
 
 **"Your SMTP. Your Emails. One Simple Engine."**
 
-> Open-source transactional email automation toolkit. Send welcome emails, OTP verification, password resets, contact form confirmations, order confirmations, and more — through your own email delivery provider (Resend, Brevo, or any SMTP server). No VPS required. No dummy responses. Real email delivery.
+<div align="center">
+  <sub>
+    ⚠️ <strong>PROJECT UNDER DEVELOPMENT</strong> ⚠️
+  </sub>
+  <p>
+    <strong>This project is currently under active development.</strong>
+  </p>
+  <p>
+    <em>Most of the code is AI-generated and contains many loop holes and bugs.</em>
+  </p>
+  <p>
+    <strong>MIT Licensed</strong> — free for personal and commercial use.
+  </p>
+  <p>
+    <strong>Not yet production-ready.</strong> Before using or deploying, please:
+  </p>
+  <ul>
+    <li>Review and modify the code according to your needs</li>
+    <li>Check for any security issues</li>
+    <li>Verify email delivery configurations</li>
+    <li>Test thoroughly in a development environment</li>
+  </ul>
+  <p>
+    <strong>We are not responsible for any losses</strong> resulting from use of this software.
+  </p>
+  <p>
+    <em>We are working to improve the panel, features, and mail facility.</em>
+  </p>
+  <p>
+    <strong>Future updates</strong> will address known limitations.
+  </p>
+</div>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18+-green?logo=node.js)](https://nodejs.org/)

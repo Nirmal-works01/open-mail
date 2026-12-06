@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mail Sender Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="dashboard">
+    <nav class="navbar">
+      <div class="brand">Mail<span>Sender</span></div>
+      <div class="nav-actions">
+        <button class="btn btn-outline" id="btnApi">API Docs</button>
+        <button class="btn btn-primary" id="btnTest">Send Test Email</button>
+      </div>
+    </nav>
+
+    <div class="sidebar">
+      <div class="nav-item active" data-section="overview">
+        <span class="icon">Overview</span>
+      </div>
+      <div class="nav-item" data-section="smtp">
+        <span class="icon">SMTP Config</span>
+      </div>
+      <div class="nav-item" data-section="send">
+        <span class="icon">Send Mail</span>
+      </div>
+      <div class="nav-item" data-section="templates">
+        <span class="icon">Templates</span>
+      </div>
+      <div class="nav-item" data-section="developer">
+        <span class="icon">Developer API</span>
+      </div>
+    </div>
+
+    <div class="main">
+      <section id="section-overview" class="section active">
+        <h1>Overview</h1>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statEmails">-</div>
+            <div class="stat-label">Emails Sent</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTemplates">-</div>
+            <div class="stat-label">Templates</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statSmtp">-</div>
+            <div class="stat-label">SMTP Status</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <h3>Quick Actions</h3>
+          <div class="action-grid">
+            <button class="action-btn" onclick="showSection('send')">
+              <span class="action-icon">Send</span> Send Custom Email
+            </button>
+            <button class="action-btn" onclick="showSection('smtp')">
+              <span class="action-icon">Configure</span> Configure SMTP
+            </button>
+            <button class="action-btn" onclick="showSection('templates')">
+              <span class="action-icon">Template</span> Manage Templates
+            </button>
+            <button class="action-btn" onclick="showSection('developer')">
+              <span class="action-icon">Code</span> View Developer API
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-smtp" class="section">
+        <h1>SMTP Configuration</h1>
+        <div class="card">
+          <p class="hint">Set the email address used to send all outgoing mail (OTP, thank-you, contact form, custom). Saved on the server and applied immediately.</p>
+          <form id="smtpForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>SMTP Host</label>
+                <input type="text" id="smtpHost" placeholder="smtp.gmail.com" value="smtp.gmail.com">
+              </div>
+              <div class="form-group">
+                <label>Port</label>
+                <input type="number" id="smtpPort" placeholder="587" value="587">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>SMTP User (Email used to send mail)</label>
+              <input type="email" id="smtpUser" placeholder="you@gmail.com">
+            </div>
+            <div class="form-group">
+              <label>SMTP Pass (App Password)</label>
+              <input type="password" id="smtpPass" placeholder="App Password">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>From Name</label>
+                <input type="text" id="smtpFromName" placeholder="Mail Sender">
+              </div>
+              <div class="form-group">
+                <label>From Address (shown as sender)</label>
+                <input type="email" id="smtpFrom" placeholder="you@gmail.com">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Admin Email (receives contact notifications)</label>
+                <input type="email" id="adminEmail" placeholder="admin@example.com">
+              </div>
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <label class="checkbox-label" style="margin-bottom:0">
+                  <input type="checkbox" id="smtpSecure"> Secure (TLS/SSL)
+                </label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save & Apply SMTP Config</button>
+            <button type="button" class="btn btn-outline" id="btnLoadSmtp">Load Current Config</button>
+          </form>
+          <div id="smtpResult" class="result-box hidden"></div>
+        </div>
+      </section>
+
+      <section id="section-send" class="section">
+        <h1>Send Mail</h1>
+        <div class="card">
+          <form id="sendForm">
+            <div class="form-group">
+              <label>Topic / Mail Type</label>
+              <select id="sendTopic">
+                <option value="">Custom (set subject manually)</option>
+                <option value="otp">OTP / Verification Code</option>
+                <option value="thank-you">Thank You Mail</option>
+                <option value="welcome">Welcome Mail</option>
+                <option value="notification">Notification Mail</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>To Email <span class="req">*</span></label>
+              <input type="email" id="sendTo" placeholder="recipient@example.com" required>
+            </div>
+            <div class="form-group">
+              <label>Subject <span class="hint">(auto-filled by topic, or override here)</span></label>
+              <input type="text" id="sendSubject" placeholder="Hello from Mail Sender">
+            </div>
+            <div class="form-group">
+              <label>Template</label>
+              <select id="sendTemplate">
+                <option value="">None (custom HTML)</option>
+              </select>
+            </div>
+            <div class="form-group" id="templateDataGroup" style="display:none;">
+              <label>Template Data (JSON)</label>
+              <textarea id="templateData" rows="4" placeholder='{ "name": "John", "code": "123456" }'></textarea>
+            </div>
+            <div class="form-group">
+              <label>HTML Content</label>
+              <textarea id="sendHtml" rows="8" placeholder="<h1>Hello</h1><p>Your message here</p>"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Plain Text (fallback)</label>
+              <textarea id="sendText" rows="4" placeholder="Plain text version..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Email</button>
+          </form>
+          <div id="sendResult" class="result-box hidden"></div>
+        </div>
+      </section>
+
+      <section id="section-templates" class="section">
+        <h1>Email Templates</h1>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="templatesTable">
+              <thead>
+                <tr><th>Template</th><th>Action</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-developer" class="section">
+        <h1>Developer API</h1>
+        <div class="card">
+          <h3>Install</h3>
+          <div class="code-block">npm install express nodemailer dotenv cors</div>
+          <h3>Import in your code</h3>
+          <div class="code-block">const { MailSender, sendMail } = require('./src/mailer');</div>
+          <h3>Example usage</h3>
+          <div class="code-block">
+const { MailSender } = require('./src/mailer');\nconst mail = new MailSender();\nmail.send({ to: 'user@example.com', subject: 'Hi', html: '<b>Hello</b>' });
+          </div>
+          <h3>REST Endpoints</h3>
+          <table class="endpoint-table">
+            <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>GET</td><td>/api/health</td><td>Health check</td></tr>
+              <tr><td>GET</td><td>/api/templates</td><td>List templates</td></tr>
+              <tr><td>POST</td><td>/api/send-mail</td><td>Send custom email</td></tr>
+              <tr><td>POST</td><td>/api/contact</td><td>Contact form (notify + auto-reply)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="dashboard.js"></script>
+</body>
+</html>

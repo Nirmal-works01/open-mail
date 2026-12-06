@@ -1,0 +1,22 @@
+{
+  "name": "mail-sender",
+  "version": "2.0.0",
+  "description": "Free and open source email sending tool with dashboard UI, REST API, and importable MailSender class for developers",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "devDependencies": {
+    "@vercel/node": "^3.x"
+  },
+  "keywords": ["email", "smtp", "nodemailer", "contact-form", "mail-sender", "nodejs"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "nodemailer": "^6.9.8",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5"
+  }
+}

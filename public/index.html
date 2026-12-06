@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Send Mail</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="logo">MailSender</div>
+      <nav class="nav">
+        <a href="#" class="nav-link active">Contact</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Get in Touch</h1>
+        <p>Fill out the form below and we will send you a confirmation email.</p>
+      </section>
+
+      <section class="form-card">
+        <h2>Contact Form</h2>
+        <form id="contactForm" novalidate>
+          <div class="form-group">
+            <label for="name">Full Name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" placeholder="Enter your name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject" placeholder="What is this about?">
+          </div>
+
+          <div class="form-group">
+            <label for="topic">Mail Type / Topic</label>
+            <select id="topic" name="topic">
+              <option value="">General</option>
+              <option value="otp">OTP / Verification Code</option>
+              <option value="thank-you">Thank You Mail</option>
+              <option value="welcome">Welcome Mail</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Message <span class="required">*</span></label>
+            <textarea id="message" name="message" rows="5" placeholder="Tell us more..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">Send Message</button>
+        </form>
+
+        <div id="formMessage" class="form-message hidden"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>&copy; <span id="year"></span> Mail Sender. Free and open source.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -158,6 +158,89 @@
     sections.forEach(function (section) { spy.observe(section); });
   }
 
+  /* ---------- Launch notice popup ---------- */
+  var popup = document.getElementById("popup-overlay");
+  if (popup) {
+    var popupPanel = popup.querySelector(".popup-content");
+    var popupClose = popup.querySelector(".popup-close");
+    var popupDismiss = popup.querySelector(".popup-dismiss");
+    var popupClosing = false;
+    var popupPreviousFocus = document.activeElement;
+    var popupBackground = Array.prototype.slice.call(
+      document.querySelectorAll("main, .site-header, .site-footer, .skip-link")
+    );
+    var popupSupportsInert = "inert" in document.documentElement;
+
+    function popupFocusable() {
+      return Array.prototype.filter.call(
+        popup.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+        function (element) { return element.offsetParent !== null; }
+      );
+    }
+
+    function setPopupBackground(inert) {
+      popupBackground.forEach(function (element) {
+        if (popupSupportsInert) element.inert = inert;
+      });
+    }
+
+    function closePopup() {
+      if (popup.hidden || popupClosing) return;
+      popupClosing = true;
+      popup.classList.add("is-closing");
+      setPopupBackground(false);
+
+      window.setTimeout(function () {
+        popup.hidden = true;
+        popup.classList.remove("is-closing");
+        popupClosing = false;
+        document.body.classList.remove("is-popup-open");
+        if (
+          popupPreviousFocus &&
+          popupPreviousFocus !== document.body &&
+          typeof popupPreviousFocus.focus === "function"
+        ) {
+          popupPreviousFocus.focus();
+        }
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320);
+    }
+
+    if (popupClose) popupClose.addEventListener("click", closePopup);
+    if (popupDismiss) popupDismiss.addEventListener("click", closePopup);
+
+    popup.addEventListener("click", function (event) {
+      if (event.target === popup) closePopup();
+    });
+
+    popup.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab" || popupClosing) return;
+      var focusable = popupFocusable();
+      if (!focusable.length) return;
+
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      var active = document.activeElement;
+
+      if (event.shiftKey && (active === first || active === popupPanel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closePopup();
+    });
+
+    document.body.classList.add("is-popup-open");
+    setPopupBackground(true);
+    window.requestAnimationFrame(function () {
+      if (popupPanel) popupPanel.focus({ preventScroll: true });
+    });
+  }
+
   /* ---------- GitHub star count (optional, fails silently) ---------- */
   var starNodes = document.querySelectorAll("[data-github-stars]");
   if (starNodes.length && "fetch" in window) {

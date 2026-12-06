@@ -186,8 +186,8 @@ Status values: `accepted`, `delivered`, `bounced`, `complained`, `failed`.
 | `welcome` | Welcome a new user |
 | `password-reset` | Password reset link |
 | `email-verification` | Verify an email address |
-| `contact-thank-you` | Auto-reply to a contact form |
-| `contact-admin-notification` | Notify your team of a submission |
+| `thank-you` | Auto-reply to a contact form |
+| `admin-notification` | Notify your team of a submission |
 | `order-confirmation` | Order receipt |
 | `account-created` | Confirm account creation |
 | `account-activity` | Sign-in or account change alert |

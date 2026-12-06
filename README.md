@@ -313,13 +313,13 @@ await mail.sendTemplated({
 
 // Contact form: thank-you to user + notification to admin
 await mail.sendTemplated({
-  template: 'contact-thank-you',
+  template: 'thank-you',
   to: 'visitor@example.com',
   variables: { name: 'Visitor' },
 });
 
 await mail.sendTemplated({
-  template: 'contact-admin-notification',
+  template: 'admin-notification',
   to: 'admin@example.com',
   variables: {
     name: 'Visitor',
@@ -358,13 +358,13 @@ import { MailEngineSDK } from '@mail-engine/node-sdk';
 const mail = new MailEngineSDK();
 
 await mail.sendTemplated({
-  template: 'contact-thank-you',
+  template: 'thank-you',
   to: formData.email,
   variables: { name: formData.name },
 });
 
 await mail.sendTemplated({
-  template: 'contact-admin-notification',
+  template: 'admin-notification',
   to: 'admin@example.com',
   variables: { name, email, subject, message, date },
 });
@@ -487,8 +487,8 @@ Default: 100 requests per minute per IP. Response headers include `X-RateLimit-L
 | `welcome` | Welcome new users |
 | `password-reset` | Password reset link |
 | `email-verification` | Verify email address |
-| `contact-thank-you` | Auto-reply to contact form submitter |
-| `contact-admin-notification` | Notify admin of new contact submission |
+| `thank-you` | Auto-reply to contact form submitter |
+| `admin-notification` | Notify admin of new contact submission |
 | `order-confirmation` | Confirm customer orders |
 | `account-created` | Confirm account creation |
 | `account-activity` | Notify of account activity |

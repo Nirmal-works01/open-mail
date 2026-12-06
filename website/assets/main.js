@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+  var GITHUB_REPO = "Nirmal-works01/open-mail";
+
   /* ---------- Header scroll state ---------- */
   var header = document.querySelector(".site-header");
   function onScroll() {
@@ -20,6 +22,7 @@
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     menu.hidden = !open;
+    document.body.classList.toggle("is-menu-open", open);
   }
 
   if (toggle && menu) {
@@ -33,7 +36,7 @@
       if (event.key === "Escape") setMenu(false);
     });
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 880) setMenu(false);
+      if (window.innerWidth > 980) setMenu(false);
     });
   }
 
@@ -76,9 +79,11 @@
   /* ---------- Copy buttons ---------- */
   document.querySelectorAll(".copy-btn").forEach(function (button) {
     button.addEventListener("click", function () {
-      var target = document.getElementById(button.getAttribute("data-copy"));
-      var active = target && target.querySelector(".code-pane:not([hidden])");
-      var text = active ? active.textContent.replace(/^\n+|\n+$/g, "") : "";
+      var id = button.getAttribute("data-copy-target");
+      var target = document.getElementById(id);
+      if (!target) return;
+      var source = target.querySelector(".code-pane:not([hidden])") || target;
+      var text = source.textContent.replace(/^\n+|\n+$/g, "");
       if (!text) return;
 
       var done = function () {
@@ -111,8 +116,9 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduceMotion && "IntersectionObserver" in window) {
     var targets = document.querySelectorAll(
-      ".section-head, .feature-card, .step, .flow-panel, .template-card, " +
-      ".security-copy, .security-card, .code-panel, .response-panel, .faq-item, .cta-panel"
+      ".section-head, .feature-card, .step, .flow-panel, .qs-step, .terminal, .env-card, " +
+      ".repo-card, .template-card, .code-panel, .response-panel, .security-copy, " +
+      ".security-card, .doc-card, .docs-foot, .faq-item, .cta-panel"
     );
 
     var observer = new IntersectionObserver(function (entries) {
@@ -121,13 +127,56 @@
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+    }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
 
     targets.forEach(function (element, index) {
       element.classList.add("reveal");
-      element.style.transitionDelay = (index % 3) * 60 + "ms";
+      element.style.transitionDelay = (index % 3) * 55 + "ms";
       observer.observe(element);
     });
+  }
+
+  /* ---------- Active section in nav ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
+  var sections = navLinks
+    .map(function (link) { return document.querySelector(link.getAttribute("href")); })
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(function (link) {
+          link.classList.toggle(
+            "is-active",
+            link.getAttribute("href") === "#" + entry.target.id
+          );
+        });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+
+    sections.forEach(function (section) { spy.observe(section); });
+  }
+
+  /* ---------- GitHub star count (optional, fails silently) ---------- */
+  var starNodes = document.querySelectorAll("[data-github-stars]");
+  if (starNodes.length && "fetch" in window) {
+    fetch("https://api.github.com/repos/" + GITHUB_REPO, {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (!data || typeof data.stargazers_count !== "number") return;
+        var count = data.stargazers_count;
+        var label = count >= 1000
+          ? (count / 1000).toFixed(1).replace(/\.0$/, "") + "k"
+          : String(count);
+        starNodes.forEach(function (node) {
+          node.textContent = count > 0 ? "★ " + label : "★";
+          node.hidden = false;
+        });
+      })
+      .catch(function () { /* offline or rate limited — keep fallback text */ });
   }
 
   /* ---------- Footer year ---------- */

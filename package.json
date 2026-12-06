@@ -9,12 +9,12 @@
     "url": "https://github.com/mail-engine/mail-engine.git"
   },
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/dashboard\"",
-    "build": "npm run build --workspaces",
+    "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/provider-resend && npm run build --workspace=packages/provider-brevo && npm run build --workspace=packages/provider-smtp && npm run build --workspace=packages/node-sdk && npm run build --workspace=apps/api && npm run build --workspace=apps/dashboard",
     "start": "npm run start --workspace=apps/api",
     "test": "vitest run",
     "test:watch": "vitest",

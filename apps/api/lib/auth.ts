@@ -4,14 +4,14 @@
  * Never reveals whether the key exists.
  */
 
-type VercelReq = {
+export type VercelReq = {
   headers: Record<string, string | undefined>;
   method: string;
   body: unknown;
   [key: string]: unknown;
 };
 
-type VercelRes = {
+export type VercelRes = {
   status: (code: number) => VercelRes;
   json: (obj: unknown) => VercelRes;
   setHeader: (name: string, value: string) => VercelRes;

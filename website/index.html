@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mail Engine — Open-Source Transactional Email Toolkit for Vercel</title>
+  <meta name="description" content="Send welcome emails, OTPs, password resets and order confirmations through your own Resend, Brevo, or SMTP account. Open source, MIT licensed, Vercel-ready.">
+  <meta name="keywords" content="transactional email, SMTP, Resend, Brevo, email API, open source email, Vercel email, OTP email, Node.js SDK, email templates">
+  <meta name="author" content="Mail Engine">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#06060b">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="canonical" href="https://mail-engine.vercel.app/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mail Engine">
+  <meta property="og:title" content="Mail Engine — Transactional email on your own infrastructure">
+  <meta property="og:description" content="Open-source toolkit that sends real emails through your own Resend, Brevo, or SMTP provider. 10 responsive templates, a typed REST API, and a Node SDK.">
+  <meta property="og:url" content="https://mail-engine.vercel.app/">
+  <meta property="og:image" content="https://mail-engine.vercel.app/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mail Engine — your SMTP, your emails, one simple engine">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mail Engine — Transactional email on your own infrastructure">
+  <meta name="twitter:description" content="Open-source transactional email toolkit for Resend, Brevo and SMTP. Deploy on Vercel in minutes.">
+  <meta name="twitter:image" content="https://mail-engine.vercel.app/assets/og-image.jpg">
+  <meta name="twitter:image:alt" content="Mail Engine — open-source transactional email toolkit">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Mail Engine",
+    "alternateName": "Open Mail",
+    "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "Transactional Email",
+    "operatingSystem": "Web, Linux, macOS, Windows",
+    "description": "Open-source transactional email automation toolkit. Send templated emails through your own Resend, Brevo, or SMTP provider with a typed REST API, Node.js SDK, and 10 responsive templates.",
+    "url": "https://mail-engine.vercel.app/",
+    "codeRepository": "https://github.com/Nirmal-works01/open-mail",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Resend, Brevo and SMTP delivery adapters",
+      "10 responsive email templates",
+      "Bearer-authenticated REST API with Zod validation",
+      "Official Node.js SDK",
+      "Vercel serverless deployment",
+      "Provider webhooks for delivery, bounce and complaint events",
+      "HTML-escaping Handlebars template engine",
+      "Per-IP rate limiting"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Mail Engine",
+    "url": "https://mail-engine.vercel.app/",
+    "description": "Open-source transactional email automation toolkit for developers."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need my own email provider to use Mail Engine?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Mail Engine is not an SMTP server and does not provide unlimited sending. You connect your own Resend, Brevo, or any SMTP account, and Mail Engine handles templates, validation, authentication, and delivery calls."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Mail Engine free and open source?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Mail Engine is MIT licensed and free for personal and commercial use. You only pay your email delivery provider for the messages you send."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I deploy Mail Engine on Vercel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Mail Engine ships as Node.js serverless functions designed for Vercel. Import the repository, add your provider credentials and API key as environment variables, and deploy. No VPS or persistent filesystem is required."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which programming languages can integrate with Mail Engine?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Any language that can make an HTTP request can use the REST API. Official examples ship for Node.js, React with Vite, Java, PHP, and plain HTML forms, plus a type-safe Node.js SDK."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Mail Engine keep email sending secure?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every send endpoint requires a Bearer API key compared in constant time, the From address is locked to your verified sender, all template variables are HTML-escaped, requests are rate limited, and OTPs, tokens, and API keys are never logged."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to write email HTML templates myself?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Mail Engine includes ten responsive, accessible templates for OTP verification, welcome emails, password resets, email verification, contact form confirmations, admin notifications, order confirmations, account creation, account activity, and generic notifications."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Mail Engine home">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#brandGradient)"/>
+          <path d="M8.5 11.5h15v9h-15z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="m8.5 12 7.5 5.6L23.5 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="brandGradient" x1="1" y1="1" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-name">Mail Engine</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#templates">Templates</a>
+        <a href="#api">API</a>
+        <a href="#security">Security</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="gh-link" href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.11.79-.25.79-.55v-2.15c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#get-started">Get started</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <nav class="container" aria-label="Mobile navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#templates">Templates</a>
+        <a href="#api">API</a>
+        <a href="#security">Security</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary" href="#get-started">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Open source · MIT licensed · Vercel-ready</p>
+          <h1>Transactional email.<br><span class="gradient-text">Your infrastructure.</span></h1>
+          <p class="lede">
+            Mail Engine sends real welcome emails, OTPs, password resets, and order confirmations
+            through your own Resend, Brevo, or SMTP account. No vendor lock-in. No dummy responses.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNirmal-works01%2Fopen-mail" target="_blank" rel="noopener">
+              Deploy on Vercel
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.11.79-.25.79-.55v-2.15c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              View source
+            </a>
+          </div>
+          <ul class="hero-points">
+            <li>No VPS required</li>
+            <li>10 responsive templates</li>
+            <li>Typed API &amp; Node SDK</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-label="Example welcome email rendered by Mail Engine">
+          <div class="mail-card">
+            <div class="mail-chrome">
+              <span class="chrome-dot red" aria-hidden="true"></span>
+              <span class="chrome-dot amber" aria-hidden="true"></span>
+              <span class="chrome-dot green" aria-hidden="true"></span>
+              <span class="chrome-title">Inbox — welcome email</span>
+            </div>
+            <div class="mail-head">
+              <div class="mail-avatar">A</div>
+              <div class="mail-meta">
+                <p class="mail-from">Acme Inc <span>&lt;hello@acme.com&gt;</span></p>
+                <p class="mail-subject">Welcome aboard, John 👋</p>
+              </div>
+              <span class="mail-time">now</span>
+            </div>
+            <div class="mail-body">
+              <div class="mail-brandbar" aria-hidden="true"></div>
+              <h2 class="mail-h">Welcome to Acme, John</h2>
+              <p class="mail-p">Your account is ready. Use the code below to verify your email address and finish setting up.</p>
+              <div class="otp" aria-label="Verification code 4 1 8 9 0 2">
+                <span>4</span><span>1</span><span>8</span><span>9</span><span>0</span><span>2</span>
+              </div>
+              <p class="mail-note">This code expires in 10 minutes.</p>
+              <span class="mail-btn">Verify email</span>
+            </div>
+            <div class="mail-foot">Sent with Mail Engine · You received this because you signed up.</div>
+          </div>
+          <div class="float-chip chip-status">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            accepted <strong>142&nbsp;ms</strong>
+          </div>
+          <div class="float-chip chip-provider">
+            <span class="provider-dot" aria-hidden="true"></span> delivered via Resend
+          </div>
+        </div>
+      </div>
+
+      <div class="container provider-strip">
+        <p class="provider-label">Works with the provider you already pay for</p>
+        <ul class="provider-list">
+          <li>Resend</li>
+          <li>Brevo</li>
+          <li>SMTP / Nodemailer</li>
+          <li>Gmail</li>
+          <li>Outlook</li>
+          <li>SendGrid</li>
+          <li>Mailgun</li>
+          <li>Amazon SES</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Features</p>
+          <h2>Everything you need to ship production email</h2>
+          <p class="section-sub">Stop rebuilding SMTP glue, email HTML, and retry logic in every project. Mail Engine gives you one clean, secure, provider-agnostic layer.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="m4 8 8 6 8-6"/></svg>
+            </div>
+            <h3>Bring your own provider</h3>
+            <p>Plug in Resend, Brevo, or any SMTP server. A single provider interface keeps your app portable — switch providers by changing one environment variable.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+            </div>
+            <h3>10 polished templates</h3>
+            <p>OTP, welcome, password reset, email verification, contact confirmations, order receipts, account activity, and more — responsive, branded, and ready to send.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3"/><path d="m16 9 4 3-4 3"/><path d="m13.5 5-3 14"/></svg>
+            </div>
+            <h3>Typed REST API + SDK</h3>
+            <p>A Bearer-authenticated JSON API with Zod validation and clear status values, plus an official Node.js SDK so your send calls are fully type-safe.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+            </div>
+            <h3>Serverless on Vercel</h3>
+            <p>Built for Node.js functions: no VPS, no persistent filesystem, no Docker. Every send awaits your provider and returns the real provider result.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.4c0 4.4 3.2 8.1 7.5 9.6 4.3-1.5 7.5-5.2 7.5-9.6V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Secure by default</h3>
+            <p>Locked From address, HTML-escaped variables, constant-time key comparison, per-IP rate limits, and logs that never expose OTPs or tokens.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 4 14 2.5-7h5"/></svg>
+            </div>
+            <h3>Delivery webhooks</h3>
+            <p>Receive delivered, bounced, and complaint events from your provider with signature verification, so you always know what actually reached the inbox.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section section-alt" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>From app event to inbox in one request</h2>
+          <p class="section-sub">Your application stays clean. Mail Engine handles authentication, validation, templating, and the provider hand-off.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01</span>
+            <h3>Configure your provider</h3>
+            <p>Add your Resend, Brevo, or SMTP credentials and a verified sender address as environment variables. No SDK juggling or per-provider code.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <h3>Call one endpoint</h3>
+            <p>POST a template name, recipient, and variables. Authentication, request limits, and input validation happen before anything is rendered.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <h3>Ship real email</h3>
+            <p>Mail Engine renders a responsive template, sends it through your provider, and returns the real message ID and status — never a fake success.</p>
+          </li>
+        </ol>
+
+        <div class="flow-panel" aria-label="Request flow diagram">
+          <div class="flow-header">
+            <span class="flow-dot red" aria-hidden="true"></span>
+            <span class="flow-dot amber" aria-hidden="true"></span>
+            <span class="flow-dot green" aria-hidden="true"></span>
+            <span class="flow-title">request-lifecycle.log</span>
+          </div>
+          <div class="flow-body">
+            <div class="flow-row"><span class="flow-tag">01</span><span class="flow-node">Your application</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-code">POST /api/v1/emails/send</span></div>
+            <div class="flow-row"><span class="flow-tag">02</span><span class="flow-node">Auth · Zod validation · Rate limit</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-code">Bearer sk_live_…</span></div>
+            <div class="flow-row"><span class="flow-tag">03</span><span class="flow-node">Template engine</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-code">Handlebars · HTML-escaped</span></div>
+            <div class="flow-row"><span class="flow-tag">04</span><span class="flow-node">Provider adapter</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-code">Resend · Brevo · SMTP</span></div>
+            <div class="flow-row flow-row-final"><span class="flow-tag">05</span><span class="flow-node">Result</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-code flow-ok">200 accepted · messageId</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-band" aria-label="Project at a glance">
+      <div class="container stats-inner">
+        <div class="stat"><span class="stat-num">3</span><span class="stat-label">delivery adapters</span></div>
+        <div class="stat"><span class="stat-num">10</span><span class="stat-label">responsive templates</span></div>
+        <div class="stat"><span class="stat-num">18</span><span class="stat-label">passing unit tests</span></div>
+        <div class="stat"><span class="stat-num">MIT</span><span class="stat-label">free for commercial use</span></div>
+      </div>
+    </section>
+
+    <!-- Templates -->
+    <section class="section" id="templates">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Templates</p>
+          <h2>Ten emails you will never have to design again</h2>
+          <p class="section-sub">Every template accepts your logo, brand color, company name, footer, support email, and website URL. User variables are escaped automatically.</p>
+        </div>
+
+        <div class="template-grid">
+          <article class="template-card"><span class="template-tag">Auth</span><h3>OTP verification</h3><p>One-time passwords with expiry copy and a large, scannable code block.</p><code>otp</code></article>
+          <article class="template-card"><span class="template-tag">Auth</span><h3>Password reset</h3><p>A clear, single-action reset link with safety guidance and expiry notice.</p><code>password-reset</code></article>
+          <article class="template-card"><span class="template-tag">Auth</span><h3>Email verification</h3><p>Friendly confirmation with a branded call to action and fallback URL.</p><code>email-verification</code></article>
+          <article class="template-card"><span class="template-tag">Onboarding</span><h3>Welcome email</h3><p>Make a strong first impression right after registration.</p><code>welcome</code></article>
+          <article class="template-card"><span class="template-tag">Onboarding</span><h3>Account created</h3><p>Confirm the account and summarize what happens next.</p><code>account-created</code></article>
+          <article class="template-card"><span class="template-tag">Onboarding</span><h3>Account activity</h3><p>Alert users to new sign-ins or sensitive account changes.</p><code>account-activity</code></article>
+          <article class="template-card"><span class="template-tag">Support</span><h3>Contact thank-you</h3><p>Auto-reply to form submissions so nobody wonders if it sent.</p><code>contact-thank-you</code></article>
+          <article class="template-card"><span class="template-tag">Support</span><h3>Admin notification</h3><p>Route form details to your team with the visitor's reply-to address.</p><code>contact-admin-notification</code></article>
+          <article class="template-card"><span class="template-tag">Commerce</span><h3>Order confirmation</h3><p>Receipt-style summary with line items, totals, and order details.</p><code>order-confirmation</code></article>
+          <article class="template-card"><span class="template-tag">Utility</span><h3>Generic notification</h3><p>A flexible content template for everything else your product needs.</p><code>generic-notification</code></article>
+        </div>
+
+        <p class="template-note">
+          <strong>Shared variables:</strong> <code>company_name</code> <code>support_email</code> <code>app_url</code> <code>logo_url</code> <code>brand_color</code> <code>year</code>. Send your own with the REST API or Node SDK.
+        </p>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section class="section section-alt" id="api">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Developer experience</p>
+          <h2>One endpoint. Any language.</h2>
+          <p class="section-sub">Send templated email with a short JSON request and get an honest, structured response back.</p>
+        </div>
+
+        <div class="code-layout">
+          <div class="code-panel">
+            <div class="code-tabs" role="tablist" aria-label="Code examples">
+              <button class="code-tab is-active" type="button" role="tab" id="tab-curl" aria-selected="true" aria-controls="panel-curl">cURL</button>
+              <button class="code-tab" type="button" role="tab" id="tab-node" aria-selected="false" aria-controls="panel-node" tabindex="-1">Node.js SDK</button>
+              <button class="code-tab" type="button" role="tab" id="tab-php" aria-selected="false" aria-controls="panel-php" tabindex="-1">PHP</button>
+              <button class="code-tab" type="button" role="tab" id="tab-java" aria-selected="false" aria-controls="panel-java" tabindex="-1">Java</button>
+              <button class="copy-btn" type="button" data-copy="code-body" aria-label="Copy code example">Copy</button>
+            </div>
+            <div class="code-body" id="code-body">
+              <div class="code-pane is-active" id="panel-curl" role="tabpanel" aria-labelledby="tab-curl">
+<pre><code>curl -X POST https://your-mail-engine.com/api/v1/emails/send \
+  -H "Authorization: Bearer $MAIL_ENGINE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "template": "welcome",
+    "to": "customer@example.com",
+    "variables": {
+      "name": "John",
+      "company_name": "Acme Inc"
+    }
+  }'</code></pre>
+              </div>
+              <div class="code-pane" id="panel-node" role="tabpanel" aria-labelledby="tab-node" hidden>
+<pre><code>import { MailEngineSDK } from '@mail-engine/node-sdk';
+
+const mail = new MailEngineSDK();
+
+const result = await mail.sendTemplated({
+  template: 'welcome',
+  to: 'customer@example.com',
+  variables: {
+    name: 'John',
+    company_name: 'Acme Inc',
+  },
+});
+
+console.log(result.status); // "accepted"</code></pre>
+              </div>
+              <div class="code-pane" id="panel-php" role="tabpanel" aria-labelledby="tab-php" hidden>
+<pre><code>&lt;?php
+$payload = json_encode([
+    'template' =&gt; 'welcome',
+    'to' =&gt; 'customer@example.com',
+    'variables' =&gt; [
+        'name' =&gt; 'John',
+        'company_name' =&gt; 'Acme Inc',
+    ],
+]);
+
+$ch = curl_init('https://your-mail-engine.com/api/v1/emails/send');
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'Authorization: Bearer ' . getenv('MAIL_ENGINE_API_KEY'),
+    'Content-Type: application/json',
+]);
+
+$response = curl_exec($ch);
+curl_close($ch);
+echo $response;</code></pre>
+              </div>
+              <div class="code-pane" id="panel-java" role="tabpanel" aria-labelledby="tab-java" hidden>
+<pre><code>String json = """
+{
+  "template": "welcome",
+  "to": "customer@example.com",
+  "variables": { "name": "John", "company_name": "Acme Inc" }
+}
+""";
+
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("https://your-mail-engine.com/api/v1/emails/send"))
+    .header("Authorization", "Bearer " + System.getenv("MAIL_ENGINE_API_KEY"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(json))
+    .build();
+
+HttpResponse&lt;String&gt; response = HttpClient.newHttpClient()
+    .send(request, HttpResponse.BodyHandlers.ofString());
+
+System.out.println(response.body());</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="response-panel">
+            <div class="response-head">
+              <span class="status-pill">200 OK</span>
+              <span class="response-title">Response</span>
+            </div>
+<pre class="response-body"><code>{
+  "success": true,
+  "status": "accepted",
+  "messageId": "r_1234567890",
+  "message": "Email accepted by Resend"
+}</code></pre>
+            <div class="endpoints">
+              <h3>Endpoints</h3>
+              <ul>
+                <li><span class="method get">GET</span><code>/api/health</code></li>
+                <li><span class="method post">POST</span><code>/api/v1/emails/send</code></li>
+                <li><span class="method get">GET</span><code>/api/v1/templates</code></li>
+                <li><span class="method post">POST</span><code>/api/v1/emails/test</code></li>
+                <li><span class="method post">POST</span><code>/api/v1/webhooks/provider</code></li>
+                <li><span class="method get">GET</span><code>/api/v1/usage</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security -->
+    <section class="section" id="security">
+      <div class="container security-layout">
+        <div class="security-copy">
+          <p class="eyebrow">Security</p>
+          <h2>Built to handle the emails that matter most</h2>
+          <p class="section-sub">OTPs and password resets are a direct line into your users' accounts. Mail Engine treats them that way.</p>
+          <ul class="check-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Bearer API key required on every send endpoint, compared in constant time.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> The From address is locked to your verified sender — visitors can never spoof it.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Template variables are HTML-escaped by default to block injection.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> OTPs, reset tokens, passwords, and API keys are never written to logs.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Per-IP rate limiting with standard X-RateLimit headers on all endpoints.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Webhook signatures verified before delivery events are trusted.</li>
+          </ul>
+        </div>
+
+        <aside class="security-card">
+          <div class="security-card-top">
+            <span class="shield" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.4c0 4.4 3.2 8.1 7.5 9.6 4.3-1.5 7.5-5.2 7.5-9.6V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <p>Security checklist</p>
+          </div>
+          <div class="security-row"><span>Provider API keys</span><span class="badge-ok">Server-side only</span></div>
+          <div class="security-row"><span>Sender identity</span><span class="badge-ok">Enforced</span></div>
+          <div class="security-row"><span>User variables</span><span class="badge-ok">HTML-escaped</span></div>
+          <div class="security-row"><span>Sensitive logging</span><span class="badge-ok">Redacted</span></div>
+          <div class="security-row"><span>Transport</span><span class="badge-ok">HTTPS</span></div>
+          <p class="security-foot">Recommended: SPF, DKIM, and DMARC on your sending domain.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container faq-layout">
+        <div class="section-head section-head-left">
+          <p class="eyebrow">FAQ</p>
+          <h2>Questions, answered</h2>
+          <p class="section-sub">Everything developers ask before wiring up transactional email.</p>
+          <a class="text-link" href="https://github.com/Nirmal-works01/open-mail/blob/main/docs/getting-started.md" target="_blank" rel="noopener">Read the full documentation <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Do I need my own email provider?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Yes. Mail Engine is not an SMTP server and does not provide unlimited sending. You connect your own Resend, Brevo, or any SMTP account, and Mail Engine handles templates, validation, authentication, and delivery calls.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is Mail Engine really free?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Mail Engine is MIT licensed and free for personal and commercial use. You only pay your email delivery provider for the messages you send.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I deploy it on Vercel?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Yes — it is designed for Vercel Node.js serverless functions. Import the repository, add your provider credentials and API key as environment variables, and deploy. No VPS or persistent filesystem is required.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which languages can integrate with it?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Any language that can make an HTTP request. Official examples ship for Node.js, React + Vite, Java, PHP, and plain HTML forms, plus a type-safe Node.js SDK.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How is sending kept secure?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Every send endpoint requires a Bearer API key compared in constant time, the From address is locked to your verified sender, template variables are HTML-escaped, requests are rate limited, and OTPs, tokens, and API keys are never logged.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do I have to write email HTML myself?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>No. Ten responsive templates cover OTP verification, welcome, password reset, email verification, contact confirmations, admin notifications, order confirmations, account creation, account activity, and generic notifications.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="get-started">
+      <div class="container">
+        <div class="cta-panel">
+          <div class="cta-glow" aria-hidden="true"></div>
+          <p class="eyebrow">Get started</p>
+          <h2>Send your first real email in minutes</h2>
+          <p>Clone the repository, add your provider key, and deploy. Your SMTP. Your emails. One simple engine.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNirmal-works01%2Fopen-mail" target="_blank" rel="noopener">Deploy on Vercel</a>
+            <a class="btn btn-secondary" href="https://github.com/Nirmal-works01/open-mail#quick-start" target="_blank" rel="noopener">Read the quick start</a>
+          </div>
+          <p class="cta-note">MIT licensed · No credit card · No lock-in</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Mail Engine home">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#footerGradient)"/>
+            <path d="M8.5 11.5h15v9h-15z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m8.5 12 7.5 5.6L23.5 12" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="footerGradient" x1="1" y1="1" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-name">Mail Engine</span>
+        </a>
+        <p>Open-source transactional email toolkit. Your SMTP. Your emails. One simple engine.</p>
+        <p class="footer-mit">MIT License · Made with ❤️ for the open-source community.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Product">
+        <h3>Product</h3>
+        <a href="#features">Features</a>
+        <a href="#templates">Templates</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#api">REST API</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Resources">
+        <h3>Resources</h3>
+        <a href="https://github.com/Nirmal-works01/open-mail/blob/main/docs/getting-started.md" target="_blank" rel="noopener">Getting started</a>
+        <a href="https://github.com/Nirmal-works01/open-mail/blob/main/docs/configuration.md" target="_blank" rel="noopener">Configuration</a>
+        <a href="https://github.com/Nirmal-works01/open-mail/blob/main/docs/api-reference.md" target="_blank" rel="noopener">API reference</a>
+        <a href="https://github.com/Nirmal-works01/open-mail/blob/main/docs/security.md" target="_blank" rel="noopener">Security guide</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Community">
+        <h3>Community</h3>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Nirmal-works01/open-mail/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/Nirmal-works01/open-mail/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
+        <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">License</a>
+      </nav>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> Mail Engine. Built for developers who own their stack.</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script src="/assets/main.js" defer></script>
+</body>
+</html>

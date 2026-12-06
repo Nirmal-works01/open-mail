@@ -81,7 +81,7 @@ export function loadConfig(rawEnv: Record<string, string | undefined> = process.
  * Returns a safe copy of config with sensitive fields redacted.
  * Safe for logging and dashboard display.
  */
-export function redactConfig(env: Env): Record<string, string | boolean> {
+export function redactConfig(env: Env): Record<string, string | boolean | undefined> {
   return {
     MAIL_PROVIDER: env.MAIL_PROVIDER,
     RESEND_API_KEY: env.RESEND_API_KEY ? '[REDACTED]' : undefined,

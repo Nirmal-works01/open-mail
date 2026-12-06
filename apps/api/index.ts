@@ -1,4 +1,4 @@
-import type { VercelReq, VercelRes } from '../lib/auth';
+import type { VercelReq, VercelRes } from './lib/auth';
 
 /**
  * GET /api/health

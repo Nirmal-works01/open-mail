@@ -44,7 +44,10 @@ export class BrevoProvider implements EmailProvider {
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json().catch(() => ({}));
+      const data = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        messageId?: string;
+      };
 
       if (!response.ok) {
         return {

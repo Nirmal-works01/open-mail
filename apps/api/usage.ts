@@ -1,5 +1,5 @@
-import type { VercelReq, VercelRes } from '../lib/auth';
-import { authenticate } from '../lib/auth';
+import type { VercelReq, VercelRes } from './lib/auth';
+import { authenticate } from './lib/auth';
 
 /**
  * GET /api/v1/usage

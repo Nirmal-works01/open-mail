@@ -24,7 +24,7 @@ export default async function handler(
   }
 
   try {
-    const event = req.body;
+    const event = req.body as Record<string, unknown>;
 
     console.log('[Mail Engine Webhook]', {
       eventType: event.type,

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run build --workspace=apps/api",
+  "buildCommand": "npm run build",
   "devCommand": "npm run dev --workspace=apps/api",
   "installCommand": "npm install",
   "framework": null,

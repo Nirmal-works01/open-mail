@@ -1,6 +1,9 @@
 import Handlebars from 'handlebars';
 import fs from 'fs';
 import path from 'path';
+import { TemplateContext, TemplateRenderResult } from './providers';
+
+export type { TemplateContext, TemplateRenderResult };
 
 /**
  * Handlebars-based template engine.
@@ -95,7 +98,7 @@ export class TemplateRegistry {
     const html = template(defaultContext);
 
     // Extract subject from context or use default
-    const subject = (context.subject as string) || defaultContext.app_name;
+    const subject: string = String(context.subject ?? defaultContext.app_name);
 
     // Generate plain text by stripping HTML tags (simple approximation)
     const text = this.htmlToText(html);

@@ -1,8 +1,8 @@
-import type { VercelReq, VercelRes } from '../../../lib/auth';
+import type { VercelReq, VercelRes } from '../../lib/auth';
 import { z } from 'zod';
 import { createMailEngine } from '@mail-engine/core';
-import { authenticate } from '../../../lib/auth';
-import { rateLimit, getClientIP } from '../../../lib/rate-limit';
+import { authenticate } from '../../lib/auth';
+import { rateLimit, getClientIP } from '../../lib/rate-limit';
 
 const testSchema = z.object({
   to: z.string().email('Invalid recipient email'),

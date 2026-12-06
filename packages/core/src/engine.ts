@@ -15,7 +15,7 @@ class SafeLogger {
     if (error instanceof Error) {
       console.error(`[Mail Engine] ${message}: ${error.message}`);
     } else {
-      console.error(`[Mail Engine] ${message}`, JSON.stringify(this.sanitize(error)));
+      console.error(`[Mail Engine] ${message}`, JSON.stringify(this.sanitize(error ?? {})));
     }
   }
 

@@ -9,7 +9,6 @@ import {
   Activity,
   Shield,
   LogOut,
-  Mail,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -29,7 +28,7 @@ export default function App() {
   const [apiKey, setApiKey] = useState<string>('');
   const [page, setPage] = useState<Page>('overview');
 
-  const navItem = (p: Page, label: string, Icon: React.ComponentType<{ size?: number }>) => (
+  const navItem = (p: Page, label: string, Icon: React.ComponentType<any>) => (
     <div
       key={p}
       className={`nav-item ${page === p ? 'active' : ''}`}
@@ -258,10 +257,11 @@ function SecurityGuide() {
   );
 }
 
-function Card({ children, title }: { children: React.ReactNode; title?: string }) {
+function Card({ children, title, value }: { children?: React.ReactNode; title?: string; value?: string }) {
   return (
     <div className="card">
       {title && <h3>{title}</h3>}
+      {value && <div className="card-value">{value}</div>}
       {children}
     </div>
   );

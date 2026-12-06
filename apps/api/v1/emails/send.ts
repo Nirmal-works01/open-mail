@@ -1,11 +1,11 @@
-import type { VercelReq, VercelRes } from '../../../lib/auth';
+import type { VercelReq, VercelRes } from '../../lib/auth';
 import { z } from 'zod';
-import { MailEngine, TemplateRegistry } from '@mail-engine/core';
+import { MailEngine, TemplateRegistry, type Env } from '@mail-engine/core';
 import { ResendProvider } from '@mail-engine/provider-resend';
 import { BrevoProvider } from '@mail-engine/provider-brevo';
 import { SMTPProvider } from '@mail-engine/provider-smtp';
-import { authenticate } from '../../../lib/auth';
-import { rateLimit, getClientIP } from '../../../lib/rate-limit';
+import { authenticate } from '../../lib/auth';
+import { rateLimit, getClientIP } from '../../lib/rate-limit';
 
 const sendSchema = z.object({
   template: z.string().min(1, 'Template is required'),
@@ -78,27 +78,33 @@ export default async function handler(
 
       switch (env.MAIL_PROVIDER) {
         case 'resend':
-          provider = new ResendProvider(env.RESEND_API_KEY!, env.MAIL_FROM);
+          provider = new ResendProvider(env.RESEND_API_KEY!, env.MAIL_FROM!);
           break;
         case 'brevo':
-          provider = new BrevoProvider(env.BREVO_API_KEY!, env.MAIL_FROM);
+          provider = new BrevoProvider(env.BREVO_API_KEY!, env.MAIL_FROM!);
           break;
         case 'smtp':
           provider = new SMTPProvider(
             {
               host: env.SMTP_HOST!,
-              port: parseInt(env.SMTP_PORT, 10),
+              port: parseInt(env.SMTP_PORT ?? '587', 10),
               user: env.SMTP_USER!,
               password: env.SMTP_PASSWORD!,
               secure: env.SMTP_SECURE === 'true',
             },
-            env.MAIL_FROM
+            env.MAIL_FROM!
           );
           break;
+        default:
+          throw new Error(`Unsupported provider: ${env.MAIL_PROVIDER}`);
+      }
+
+      if (!provider) {
+        throw new Error('Provider not initialized');
       }
 
       const templateRegistry = new TemplateRegistry();
-      const engine = new MailEngine(provider, templateRegistry, env);
+      const engine = new MailEngine(provider, templateRegistry, env as Env);
 
       const result = await engine.sendTemplated({
         template,

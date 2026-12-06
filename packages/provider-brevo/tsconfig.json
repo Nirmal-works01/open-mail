@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../dist/packages/provider-brevo",
+    "outDir": "./dist",
     "rootDir": "./src"
   },
   "include": ["src/**/*"],

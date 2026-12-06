@@ -1,39 +1,30 @@
 # Mail Engine
 
-**"Your SMTP. Your Emails. One Simple Engine."**
+<p align="center">
+  <strong>"Your SMTP. Your Emails. One Simple Engine."</strong>
+</p>
 
-<div align="center">
-  <sub>
-    ⚠️ <strong>PROJECT UNDER DEVELOPMENT</strong> ⚠️
-  </sub>
-  <p>
-    <strong>This project is currently under active development.</strong>
-  </p>
-  <p>
-    <em>Most of the code is AI-generated and contains many loop holes and bugs.</em>
-  </p>
-  <p>
-    <strong>MIT Licensed</strong> — free for personal and commercial use.
-  </p>
-  <p>
-    <strong>Not yet production-ready.</strong> Before using or deploying, please:
-  </p>
-  <ul>
-    <li>Review and modify the code according to your needs</li>
-    <li>Check for any security issues</li>
-    <li>Verify email delivery configurations</li>
-    <li>Test thoroughly in a development environment</li>
-  </ul>
-  <p>
-    <strong>We are not responsible for any losses</strong> resulting from use of this software.
-  </p>
-  <p>
-    <em>We are working to improve the panel, features, and mail facility.</em>
-  </p>
-  <p>
-    <strong>Future updates</strong> will address known limitations.
-  </p>
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge" alt="Status: In Development"/>
+</p>
+
+> [!WARNING]
+> **Important Notice — Please Read Before Using**
+>
+> Mail Engine is **currently under active development**. Most of the code is **AI-generated** and may contain loopholes and bugs.
+>
+> The project is released under the **MIT License** and is free for personal and commercial use. However, it is **not yet production-ready**. Before running or deploying, please:
+>
+> - Review and modify the code to fit your needs
+> - Check for security issues and harden configurations
+> - Verify your email delivery setup (SPF, DKIM, DMARC)
+> - Test thoroughly in a safe development environment
+>
+> **We are not responsible for any losses** resulting from the use of this software.
+>
+> We are actively working to improve the panel, features, and mail facility. **Future updates** will address known limitations.
+>
+> _Thank you — The Mail Engine Team_
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18+-green?logo=node.js)](https://nodejs.org/)
@@ -77,7 +68,7 @@
 
 ---
 
-## Overview
+## 📖 Overview
 
 Mail Engine is a production-ready, open-source transactional email automation toolkit. It lets developers integrate automated, system-generated emails into their applications without repeatedly writing SMTP integration code, email HTML templates, or sending logic.
 
@@ -94,7 +85,7 @@ The software sends emails on behalf of your verified sender address when applica
 
 **You own the delivery infrastructure.** Mail Engine never pretends to be an SMTP server and never provides unlimited email delivery. You configure your own provider credentials (Resend, Brevo, or SMTP), and Mail Engine handles the rest.
 
-## Key Features
+## ✨ Key Features
 
 - **Three delivery adapters** — Resend API, Brevo API, and generic SMTP via Nodemailer. Pluggable provider interface lets you add more without rewriting the core.
 - **10 pre-built responsive templates** — OTP, welcome, password reset, email verification, contact thank-you, contact admin notification, order confirmation, account created, account activity, generic notification. All support company logo, name, brand color, heading, dynamic content, footer, support email, website URL, HTML and plain-text.
@@ -184,7 +175,7 @@ mail-engine/
   - [Brevo](https://brevo.com) (formerly Sendinblue)
   - Any SMTP server (Gmail, Outlook, SendGrid, Mailgun, Postmark, etc.)
 
-## Quick Start
+## 🚀 Quick Start
 
 ### 1. Clone the repository
 
@@ -596,7 +587,7 @@ Test suite covers:
 
 See `CONTRIBUTING.md` for guidelines. Pull requests are welcome.
 
-## License
+## 📄 License
 
 MIT License — free for personal and commercial use. See `LICENSE`.
 

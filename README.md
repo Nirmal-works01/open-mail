@@ -68,6 +68,39 @@
 
 ---
 
+## 📥 Form-to-inbox app (root server)
+
+The root of this repository runs a complete, zero-build app for the most common use case: **website forms that answer themselves**.
+
+- `public/index.html` — marketing site with a working contact / request-demo form
+- `public/dashboard.html` — control panel for the entire system
+- `server.js` + `src/` — API, SMTP sending, auto-reply rendering, local storage
+
+```bash
+npm install
+node server.js
+# or double-click run.bat on Windows
+```
+
+- Website & form: `http://localhost:3000/`
+- Dashboard: `http://localhost:3000/dashboard`
+
+**What happens on a form submit:** the owner's inbox gets a notification (with the visitor's address in `Reply-To`), and the visitor instantly receives the branded auto-reply preset for that request type (`contact`, `demo`, `pricing`, `support`).
+
+**The dashboard controls everything:**
+
+| Section | What you can do |
+|---------|-----------------|
+| Overview | Submission counts, setup checklist, recent activity |
+| Sender mailbox | SMTP host/port/user/app password, from name and address, branding, admin email, test connection and test delivery |
+| Auto-replies | Master switches, and per-request-type subject, heading, body, button, with a live inbox preview |
+| Compose | Send a one-off branded email |
+| Activity | Every submission with its auto-reply and admin-alert status |
+| Integrate | Endpoint URL plus copy-paste HTML / JavaScript / cURL snippets |
+| Access | Rotate the API key, inspect the active environment |
+
+Settings are stored in `data/settings.json` (git-ignored) and mirrored into `.env`, so credentials survive restarts. All sending uses your own mailbox; the public form endpoint never needs a key, and visitor input is HTML-escaped inside the templates.
+
 ## 📖 Overview
 
 Mail Engine is a production-ready, open-source transactional email automation toolkit. It lets developers integrate automated, system-generated emails into their applications without repeatedly writing SMTP integration code, email HTML templates, or sending logic.
@@ -267,6 +300,13 @@ Expected response:
 | `RATE_LIMIT_WINDOW_MS` | No | Rate limit window (ms) | `60000` |
 | `RATE_LIMIT_MAX_REQUESTS` | No | Max requests per window | `100` |
 | `PROVIDER_WEBHOOK_SECRET` | No | Webhook signature secret | `whsec_...` |
+| `AUTO_REPLY_ENABLED` | No | Master switch for auto-replies | `true` |
+| `CONTACT_RATE_LIMIT_WINDOW_MS` | No | Public form rate-limit window (ms) | `600000` |
+| `CONTACT_RATE_LIMIT_MAX` | No | Max public form submissions per window | `20` |
+| `MAIL_ENGINE_DATA_DIR` | No | Where settings/submissions are stored | `./data` |
+| `MAIL_ENGINE_ENV_FILE` | No | .env file the dashboard writes to | `./.env` |
+
+Settings saved in the dashboard are written to `data/settings.json` and mirrored into `.env`, so you can configure everything from the UI or by hand.
 
 Only the selected provider's credentials are required. Missing required fields throw a clear error on startup.
 
@@ -522,18 +562,21 @@ All user-provided variables are HTML-escaped automatically.
 
 ## Developer Dashboard
 
-A React + Vite dashboard at `http://localhost:5173` (dev) provides:
+Two dashboards ship with the project:
 
-1. **Overview** — service status and template count
-2. **Provider Configuration Status** — provider and sender address (credentials hidden)
-3. **Email Templates** — list of all available templates
-4. **Test Email** — send a test email to verify configuration
-5. **API Documentation** — endpoint reference with examples
-6. **Integration Examples** — code snippets for Node.js and other languages
-7. **Usage** — sending status (provider logs are authoritative in v1)
-8. **Security Guide** — best practices for secure deployment
+**Root app dashboard** — `http://localhost:3000/dashboard` (no build step)
 
-The dashboard authenticates with your `MAIL_ENGINE_API_KEY` and never exposes provider credentials.
+1. **Overview** — submissions today and all time, auto-replies delivered, mailbox status, setup checklist, recent activity
+2. **Sender mailbox** — SMTP credentials, from name/address, reply-to, brand colour, logo, admin email, test connection, test email
+3. **Auto-replies** — per-request-type presets (subject, heading, intro, body, CTA) with a live email preview
+4. **Compose** — send a one-off branded message
+5. **Activity** — each submission with auto-reply and admin-alert status
+6. **Integrate** — endpoint URL and copy-paste form/JS/cURL snippets
+7. **Access** — rotate `MAIL_ENGINE_API_KEY`, inspect the environment summary
+
+The dashboard authenticates with `MAIL_ENGINE_API_KEY` and never returns the SMTP password to the browser.
+
+**React + Vite dashboard** — `apps/dashboard` at `http://localhost:5173` in dev, for the TypeScript provider workspace (`npm run dev`).
 
 ## Security
 

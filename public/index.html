@@ -1,70 +1,375 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us - Send Mail</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mail Engine — Automatic replies for every form submission</title>
+  <meta name="description" content="Turn your contact, request-demo and support forms into instant branded replies and admin alerts, sent from your own company mailbox." />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="page">
-    <header class="navbar">
-      <div class="logo">MailSender</div>
-      <nav class="nav">
-        <a href="#" class="nav-link active">Contact</a>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+            <path d="M3.5 7.5 12 13l8.5-5.5" />
+          </svg>
+        </span>
+        <span class="brand-name">Mail<strong>Engine</strong></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#demo">Live demo</a>
+        <a href="#integrate">Integrate</a>
       </nav>
-    </header>
 
-    <main class="container">
-      <section class="hero">
-        <h1>Get in Touch</h1>
-        <p>Fill out the form below and we will send you a confirmation email.</p>
-      </section>
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1a2.6 2.6 0 0 1 .8-1.6c-2.7-.3-5.5-1.4-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0C17.6 4.5 18.6 4.8 18.6 4.8a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.8 5.7-5.5 6a2.9 2.9 0 0 1 .8 2.3v3.4c0 .3.2.7.8.6A11.4 11.4 0 0 0 12 .6Z"/></svg>
+          GitHub
+        </a>
+        <a class="btn btn-primary" href="/dashboard">Open dashboard</a>
+      </div>
+    </div>
+  </header>
 
-      <section class="form-card">
-        <h2>Contact Form</h2>
-        <form id="contactForm" novalidate>
-          <div class="form-group">
-            <label for="name">Full Name <span class="required">*</span></label>
-            <input type="text" id="name" name="name" placeholder="Enter your name" required>
+  <main>
+    <!-- Hero -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> Form-to-inbox automation</span>
+        <h1>Every form submission, <span class="grad">answered automatically.</span></h1>
+        <p class="lede">
+          Connect your request-demo, contact and support forms to your own company mailbox.
+          Visitors get an instant branded reply, your team gets notified — no manual follow-up.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#demo">
+            Try the live form
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="/dashboard">Set up in the dashboard</a>
+        </div>
+
+        <div id="setupNotice" class="notice hidden" role="status"></div>
+
+        <ul class="hero-points">
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg> Your own SMTP mailbox</li>
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg> Editable reply presets</li>
+          <li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg> Admin alerts with reply-to</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mail-window">
+          <div class="mail-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <em>Auto-reply sent</em>
+          </div>
+          <div class="mail-head">
+            <div class="mail-avatar">A</div>
+            <div class="mail-from">
+              <strong id="mockCompany">Acme Studio</strong>
+              <small>to alex@company.com</small>
+            </div>
+            <span class="sent-pill">Delivered</span>
+          </div>
+          <h3 class="mail-subject">Your demo request is confirmed, Alex</h3>
+          <div class="mail-body">
+            <p>Hi Alex,</p>
+            <p>Thanks for requesting a demo. We received your request and will get back to you within one business day.</p>
+            <span class="mail-button">Visit our website</span>
+            <p class="mail-sign">— The team</p>
+          </div>
+        </div>
+        <div class="float-card float-a">
+          <span class="float-icon ok">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
+          </span>
+          Auto-reply delivered
+        </div>
+        <div class="float-card float-b">
+          <span class="float-icon bell">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </span>
+          Admin notified
+        </div>
+      </div>
+    </section>
+
+    <section class="strip wrap" aria-label="Who it is for">
+      <span>Built for</span>
+      <div class="strip-chips">
+        <span>SaaS teams</span>
+        <span>Agencies</span>
+        <span>Startups</span>
+        <span>Freelancers</span>
+        <span>Support desks</span>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section wrap">
+      <div class="section-head">
+        <span class="eyebrow">Everything included</span>
+        <h2>One engine for the mail you keep writing by hand</h2>
+        <p>Configure once, then let every new submission answer itself.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m11 3 1.8 4.9L18 9.7l-5.2 1.8L11 16.4l-1.8-4.9L4 9.7l5.2-1.8L11 3Z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15Z"/></svg>
+          </span>
+          <h3>Instant auto-replies</h3>
+          <p>Each request type has its own master email. Personalised with the visitor's name, your company and the date.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 5 8-5"/></svg>
+          </span>
+          <h3>Your company mailbox</h3>
+          <p>Gmail, Outlook, Zoho, SendGrid or any SMTP host. Mail leaves from your verified address, never a shared one.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6V17h5.6v-1.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M9.5 20.5h5"/></svg>
+          </span>
+          <h3>Preset editor, live preview</h3>
+          <p>Write the thank-you copy in the dashboard and see the exact email before a single visitor ever fills a form.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg>
+          </span>
+          <h3>Activity you can trust</h3>
+          <p>Every submission is logged with its auto-reply and admin-alert status, so nothing is silently lost.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></svg>
+          </span>
+          <h3>Drop-in integration</h3>
+          <p>Post your existing form to one endpoint. No SDK, no build step, works with plain HTML, React or PHP.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6.5v5.2c0 4.6 3.4 8.2 8 9.3 4.6-1.1 8-4.7 8-9.3V6.5L12 3Z"/><path d="m8.6 12 2.3 2.3 4.5-4.6"/></svg>
+          </span>
+          <h3>Self-hosted &amp; private</h3>
+          <p>Credentials stay on your server. Only the visitor's own submission leaves the machine, through your account.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="section section-soft">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Live in three steps</h2>
+          <p>No infrastructure to build, no deliverability service to learn.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <span class="step-num">1</span>
+            <h3>Connect your mailbox</h3>
+            <p>Add your SMTP host, username and app password in the dashboard. Send a test email to confirm.</p>
+          </article>
+          <article class="step">
+            <span class="step-num">2</span>
+            <h3>Shape the reply</h3>
+            <p>Edit the preset for each request type — demo, pricing, support or general contact — with a live preview.</p>
+          </article>
+          <article class="step">
+            <span class="step-num">3</span>
+            <h3>Point your form here</h3>
+            <p>Send your form fields to <code>/api/contact</code>. Replies and alerts fire the moment a visitor submits.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live demo -->
+    <section id="demo" class="section wrap">
+      <div class="demo-grid">
+        <div class="demo-copy">
+          <span class="eyebrow">Live demo</span>
+          <h2>Send a request, watch the reply go out</h2>
+          <p class="muted">
+            This form posts to the real API. Submit it and the owner's mailbox receives the enquiry,
+            while the address you enter gets the auto-reply preset for that request type.
+          </p>
+
+          <ul class="demo-list">
+            <li><strong>Owner alert</strong> with Reply-To set to your email.</li>
+            <li><strong>Visitor reply</strong> from the company mailbox, branded with its colour.</li>
+            <li><strong>Logged activity</strong> so the team can see it landed.</li>
+          </ul>
+
+          <div class="demo-note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+            Use a real address you can check if you would like to see the reply.
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <form id="demoForm" class="form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan" required />
+              </div>
+              <div class="form-group">
+                <label for="email">Work email</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="alex@company.com" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="topic">Request type</label>
+                <select id="topic" name="topic"></select>
+              </div>
+              <div class="form-group">
+                <label for="subject">Subject <span class="opt">optional</span></label>
+                <input id="subject" name="subject" type="text" placeholder="Demo for our team" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="4" placeholder="Tell us a little about what you need…" required></textarea>
+            </div>
+
+            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <button type="submit" class="btn btn-primary btn-block" id="demoSubmit">
+              Send request
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+            </button>
+
+            <div id="demoStatus" class="form-status hidden" role="status"></div>
+          </form>
+
+          <div id="demoSuccess" class="form-success hidden">
+            <span class="success-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
+            </span>
+            <h3 id="successHeadline">Request received</h3>
+            <p id="successCopy">Thanks — your message is on its way to the team.</p>
+            <button type="button" class="btn btn-outline" id="demoReset">Send another request</button>
           </div>
 
-          <div class="form-group">
-            <label for="email">Email Address <span class="required">*</span></label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          <aside class="preview" aria-label="Preview of the reply">
+            <div class="preview-top" id="previewTop">
+              <span class="preview-brand" id="previewCompany">Your company</span>
+              <span class="preview-badge">Auto-reply preview</span>
+            </div>
+            <div class="preview-body">
+              <p class="preview-subject" id="previewSubject">We received your message</p>
+              <p class="preview-hello">Hi there,</p>
+              <p id="previewIntro">Thanks for reaching out — we received your message and will reply within one business day.</p>
+              <span class="preview-btn" id="previewButton">Visit our website</span>
+              <p class="preview-sign" id="previewSign">— The team</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Integrate -->
+    <section id="integrate" class="section wrap">
+      <div class="section-head">
+        <span class="eyebrow">Integrate</span>
+        <h2>Your existing form, one endpoint</h2>
+        <p>Keep your design. Send the fields to Mail Engine and the rest is automatic.</p>
+      </div>
+
+      <div class="integrate-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span>HTML form</span>
+            <button class="copy-btn" data-copy="snippet" type="button">Copy</button>
+          </div>
+          <pre class="code" id="snippet">&lt;form action="https://your-domain.com/api/contact" method="POST"&gt;
+  &lt;input name="name"    placeholder="Name" required /&gt;
+  &lt;input name="email"   type="email" placeholder="Email" required /&gt;
+  &lt;select name="topic"&gt;
+    &lt;option value="demo"&gt;Demo request&lt;/option&gt;
+    &lt;option value="contact"&gt;General contact&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;input name="subject" placeholder="Subject" /&gt;
+  &lt;textarea name="message" rows="4" required&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;</pre>
+        </div>
+
+        <div class="integrate-side">
+          <div class="code-card">
+            <div class="code-head">
+              <span>cURL test</span>
+              <button class="copy-btn" data-copy="curlSnippet" type="button">Copy</button>
+            </div>
+            <pre class="code" id="curlSnippet">curl -X POST https://your-domain.com/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Alex","email":"alex@company.com",
+       "topic":"demo","message":"Please show me around"}'</pre>
           </div>
 
-          <div class="form-group">
-            <label for="subject">Subject</label>
-            <input type="text" id="subject" name="subject" placeholder="What is this about?">
+          <div class="endpoint-card">
+            <div>
+              <span class="endpoint-label">Public endpoint</span>
+              <code id="endpointUrl">/api/contact</code>
+            </div>
+            <span class="pill-ok">No API key for visitors</span>
           </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-          <div class="form-group">
-            <label for="topic">Mail Type / Topic</label>
-            <select id="topic" name="topic">
-              <option value="">General</option>
-              <option value="otp">OTP / Verification Code</option>
-              <option value="thank-you">Thank You Mail</option>
-              <option value="welcome">Welcome Mail</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="message">Message <span class="required">*</span></label>
-            <textarea id="message" name="message" rows="5" placeholder="Tell us more..." required></textarea>
-          </div>
-
-          <button type="submit" class="btn-submit" id="submitBtn">Send Message</button>
-        </form>
-
-        <div id="formMessage" class="form-message hidden"></div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <p>&copy; <span id="year"></span> Mail Sender. Free and open source.</p>
-    </footer>
-  </div>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3.5 7.5 12 13l8.5-5.5"/></svg>
+          </span>
+          <span class="brand-name">Mail<strong>Engine</strong></span>
+        </a>
+        <p>Automatic replies for the forms you already have.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="https://github.com/Nirmal-works01/open-mail" target="_blank" rel="noopener">GitHub</a>
+        <a href="#demo">Live demo</a>
+        <a href="#integrate">API</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>&copy; <span id="year">2026</span> Mail Engine · MIT licensed</span>
+      <span id="footerSupport"></span>
+    </div>
+  </footer>
 
   <script src="script.js"></script>
 </body>

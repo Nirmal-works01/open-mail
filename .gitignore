@@ -20,6 +20,9 @@ build/
 .env.local
 .env.*.local
 
+# Local runtime data (saved settings + submission history)
+data/
+
 # IDE
 .idea/
 .vscode/

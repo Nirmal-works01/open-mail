@@ -1,9 +1,9 @@
 @echo off
-title Mail Sender - Free & Open Source Email Tool
+title Mail Engine - Form to Inbox Automation
 cd /d "%~dp0"
 
 echo ========================================
-echo   Mail Sender - Starting Server...
+echo   Mail Engine - Starting Server...
 echo ========================================
 
 :: Check if node_modules exists, if not install
@@ -25,9 +25,9 @@ if not exist ".env" (
     echo.
 )
 
-echo Starting Mail Sender on http://localhost:3000
-echo Dashboard:    http://localhost:3000/dashboard
-echo Contact Form: http://localhost:3000/
+echo Starting Mail Engine on http://localhost:3000
+echo Website:   http://localhost:3000/
+echo Dashboard: http://localhost:3000/dashboard
 echo.
 echo Press CTRL+C to stop the server.
 echo ========================================
